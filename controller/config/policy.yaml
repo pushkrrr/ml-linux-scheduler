@@ -1,0 +1,44 @@
+# Scheduler Controller Configuration
+
+# Control strategy
+# Options: priority_first, cgroup_first, combined, all
+strategy: combined
+
+# Priority Manager Settings
+priority:
+  min_nice: -20
+  max_nice: 19
+  default_nice: 0
+  boost_amount: -5
+  decrease_amount: 5
+  max_changes_per_task: 10
+
+# Affinity Manager Settings
+affinity:
+  enable_affinity: true
+  reserved_cpus: []  # Reserve CPUs for system tasks
+  max_changes_per_task: 5
+
+# CGroup Manager Settings
+cgroup:
+  enable_cgroups: true
+  cpu_quota_high_priority: 80000   # 80% CPU quota
+  cpu_quota_normal: 50000           # 50% CPU quota
+  cpu_quota_low_priority: 20000     # 20% CPU quota
+
+# ML Prediction Thresholds
+ml:
+  high_confidence_threshold: 0.8
+  low_confidence_threshold: 0.6
+  min_confidence: 0.5
+
+# Performance Settings
+performance:
+  batch_size: 50                    # Process predictions in batches
+  update_interval_ms: 100           # How often to apply changes
+  top_priority_tasks: 10            # Focus on top N tasks
+
+# Logging
+logging:
+  level: INFO
+  log_file: /var/log/ml_scheduler.log

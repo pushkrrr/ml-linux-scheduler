@@ -1,0 +1,77 @@
+# ==========================================
+# PYTHON ESSENTIALS
+# ==========================================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environment
+venv/
+.env
+.env.*
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# ML / DATA / MODELS
+# ==========================================
+ml/data/
+ml/models/
+results/
+
+# ML artifacts
+*.pkl
+*.joblib
+*.h5
+*.onnx
+*.npy
+
+# (Optional) Ignore datasets — remove if you want demo data visible
+*.csv
+*.tsv
+
+# ==========================================
+# LOGS
+# ==========================================
+logs/
+*.log
+
+# ==========================================
+# C / eBPF BUILD FILES
+# ==========================================
+*.o
+*.a
+*.out
+*.elf
+*.map
+*.bpf.o
+
+# Build directories
+build/
+bin/
+
+# ==========================================
+# IDE / EDITOR
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# OS FILES
+# ==========================================
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# TEMP FILES
+# ==========================================
+tmp/
+temp/
+*.cache

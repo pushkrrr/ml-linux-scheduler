@@ -1,0 +1,41 @@
+# Collector Configuration
+
+# Output settings
+output:
+  path: "../ml/data/raw/events.csv"
+  buffer_size: 8192
+  flush_interval: 100  # Flush every N events
+
+# eBPF settings
+ebpf:
+  object_path: "../ebpf/build/sched_switch.bpf.o"
+  programs:
+    - name: "sched_switch"
+      type: "tracepoint"
+      attach: "sched:sched_switch"
+    - name: "sched_wakeup"
+      type: "tracepoint"
+      attach: "sched:sched_wakeup"
+
+# Collection settings
+collection:
+  duration: 0  # 0 = infinite, otherwise seconds
+  sample_rate: 1  # 1 = collect all events, N = collect 1 out of N
+  
+# Filtering (optional)
+filter:
+  min_priority: 0
+  max_priority: 139
+  exclude_pids: []  # PIDs to exclude
+  include_comms: []  # Only include these process names (empty = all)
+
+# Performance settings
+performance:
+  ring_buffer_size: 262144  # 256 KB
+  poll_timeout_ms: 100
+  batch_size: 64
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARN, ERROR
+  stats_interval: 10  # Print stats every N seconds

@@ -1,0 +1,49 @@
+# ML Scheduler Orchestrator Configuration
+
+# Model configuration
+model_path: ../ml/saved_models/xgboost.pkl
+backup_models:
+  - ../ml/saved_models/decision_tree.pkl
+
+# Controller configuration
+controller_config: ../controller/config/policy.yaml
+
+# Pipeline settings
+pipeline:
+  mode: offline  # offline or realtime
+  events_file: ../ml/data/raw/events.csv
+  
+  # Timing
+  prediction_interval: 100        # Make predictions every N events
+  prediction_interval_sec: 1      # Or every N seconds (realtime)
+  control_interval_sec: 5         # Apply control every N seconds
+  
+  # Task selection
+  top_priority_tasks: 10          # Focus on top N tasks
+  min_confidence: 0.6             # Minimum confidence to act
+
+# ML predictor settings
+ml:
+  window_size: 1000
+  high_confidence_threshold: 0.8
+  low_confidence_threshold: 0.6
+  cache_ttl: 100
+
+# Logging and monitoring
+logging:
+  level: INFO
+  file: ../results/logs/pipeline.log
+  stats_interval: 10  # Print stats every N seconds
+
+# Performance
+performance:
+  max_queue_size: 10000
+  worker_threads: 2
+  batch_size: 50
+
+# Evaluation (if enabled)
+evaluation:
+  enabled: true
+  output_dir: ../evaluation/reports
+  log_predictions: true
+  log_actions: true

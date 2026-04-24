@@ -1,0 +1,181 @@
+# Global ML Scheduler Configuration
+# This file contains system-wide settings
+
+# Project metadata
+project:
+  name: "ML-Augmented User-Space Scheduler"
+  version: "1.0.0"
+  description: "eBPF-based scheduler with ML predictions"
+
+# Paths
+paths:
+  project_root: "."
+  ebpf_programs: "ebpf/build"
+  collector_binary: "collector/build/collector"
+  models_dir: "ml/saved_models"
+  data_dir: "ml/data"
+  results_dir: "results"
+  logs_dir: "results/logs"
+
+# eBPF Configuration
+ebpf:
+  ring_buffer_size: 262144  # 256 KB
+  max_events: 1000000
+  programs:
+    - name: "sched_switch"
+      path: "ebpf/build/sched_switch.bpf.o"
+      attach: "sched:sched_switch"
+    - name: "sched_wakeup"
+      path: "ebpf/build/sched_wakeup.bpf.o"
+      attach: "sched:sched_wakeup"
+
+# Collection Settings
+collection:
+  default_duration: 60  # seconds
+  default_output: "ml/data/raw/events.csv"
+  buffer_size: 8192
+  flush_interval: 100
+
+# Feature Engineering
+features:
+  window_sizes: [100, 500, 1000]  # event-based windows
+  time_windows_ms: [10, 50, 100]   # time-based windows
+  min_events_per_task: 10
+  normalization: true
+  fill_strategy: "mean"  # mean, median, zero, forward_fill
+
+# Machine Learning
+ml:
+  default_model: "xgboost"
+  models:
+    decision_tree:
+      path: "ml/saved_models/decision_tree.pkl"
+      max_depth: 10
+      min_samples_split: 20
+      min_samples_leaf: 10
+    xgboost:
+      path: "ml/saved_models/xgboost.pkl"
+      max_depth: 6
+      learning_rate: 0.1
+      n_estimators: 100
+  
+  training:
+    test_size: 0.2
+    val_size: 0.1
+    random_state: 42
+    cross_validation_folds: 5
+  
+  inference:
+    batch_size: 50
+    cache_ttl: 100
+    confidence_thresholds:
+      high: 0.8
+      medium: 0.6
+      low: 0.4
+
+# Controller Settings
+controller:
+  strategy: "combined"  # priority_first, cgroup_first, combined, all
+  
+  priority:
+    enabled: true
+    min_nice: -20
+    max_nice: 19
+    default_nice: 0
+    boost_amount: -5
+    decrease_amount: 5
+    max_changes_per_task: 10
+  
+  affinity:
+    enabled: true
+    reserved_cpus: []
+    max_changes_per_task: 5
+  
+  cgroup:
+    enabled: true
+    cpu_quota_high: 80000
+    cpu_quota_normal: 50000
+    cpu_quota_low: 20000
+
+# Orchestrator Settings
+orchestrator:
+  mode: "offline"  # offline, realtime
+  prediction_interval: 100  # events
+  prediction_interval_sec: 1.0  # seconds
+  control_interval_sec: 5.0
+  top_priority_tasks: 10
+  max_queue_size: 10000
+  worker_threads: 2
+
+# Evaluation Settings
+evaluation:
+  enabled: true
+  metrics:
+    - throughput
+    - latency
+    - fairness
+    - cpu_usage
+  
+  comparison:
+    baseline: "cfs"
+    ml_scheduler: "ml_augmented"
+  
+  output_formats:
+    - csv
+    - json
+    - plots
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  handlers:
+    console:
+      enabled: true
+      level: "INFO"
+    
+    file:
+      enabled: true
+      path: "results/logs/ml_scheduler.log"
+      level: "DEBUG"
+      max_bytes: 10485760  # 10 MB
+      backup_count: 5
+  
+  stats_interval: 10  # seconds
+
+# Performance Tuning
+performance:
+  enable_profiling: false
+  memory_limit_mb: 2048
+  cpu_limit_cores: null  # null = no limit
+  io_priority: "best_effort"
+
+# Safety and Limits
+safety:
+  max_priority_changes_per_second: 100
+  max_affinity_changes_per_second: 50
+  max_cgroup_operations_per_second: 20
+  
+  prevent_oscillation: true
+  oscillation_window: 10  # events
+  oscillation_threshold: 3  # changes
+  
+  emergency_stop:
+    enabled: true
+    cpu_usage_threshold: 95  # percent
+    memory_usage_threshold: 90  # percent
+
+# Experimental Features
+experimental:
+  ensemble_prediction: false
+  reinforcement_learning: false
+  adaptive_thresholds: false
+  multi_objective_optimization: false
+
+# Development Settings
+development:
+  debug_mode: false
+  verbose_logging: false
+  save_intermediate_results: true
+  profile_performance: false
